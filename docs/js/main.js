@@ -6,13 +6,36 @@
   const $1 = (sel, scope = document) => scope.querySelector(sel);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(pointer: fine)').matches;
+  // Textos creados aquí, en el idioma de la página (ver js/i18n.js).
+  const t = (text) => (window.I18N ? window.I18N.t(text) : text);
+
+  // ---- Idioma: los títulos están partidos en letras (SplitText), así que se
+  // guarda el idioma y la página se recarga ya traducida, con un fundido. ----
+  if (window.I18N) {
+    window.I18N.onToggle = (next) => {
+      try {
+        localStorage.setItem('qa-lang', next);
+      } catch (e) {
+        return window.I18N.set(next);
+      }
+      const go = () => {
+        const url = new URL(location.href);
+        url.searchParams.delete('lang');
+        location.replace(url.href);
+      };
+      if (reduce) return go();
+      document.body.style.transition = 'opacity .25s ease';
+      document.body.style.opacity = '0';
+      setTimeout(go, 260);
+    };
+  }
 
   // ---- Modo claro / oscuro (el inicial lo fija el script del <head>) ----
   const themeBtn = $1('[data-theme-toggle]');
   const themeMeta = $1('meta[name="theme-color"]');
   const paintTheme = () => {
     const light = root.dataset.theme === 'light';
-    themeBtn?.setAttribute('aria-label', light ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro');
+    themeBtn?.setAttribute('aria-label', t(light ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'));
     themeMeta?.setAttribute('content', light ? '#f1f7f0' : '#06100c');
   };
   paintTheme();
@@ -43,11 +66,11 @@
       const text = $1(btn.dataset.copy)?.innerText ?? '';
       try {
         await navigator.clipboard.writeText(text);
-        btn.textContent = 'copiado ✓';
+        btn.textContent = t('copiado ✓');
       } catch (e) {
-        btn.textContent = 'no se pudo';
+        btn.textContent = t('no se pudo');
       }
-      setTimeout(() => (btn.textContent = 'copiar'), 1800);
+      setTimeout(() => (btn.textContent = t('copiar')), 1800);
     });
   });
 

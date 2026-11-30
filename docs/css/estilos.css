@@ -512,3 +512,7 @@ html:not(.js) .year-bars i { height: var(--h); }
 html:not(.js) .mind line { stroke-dashoffset: 0; }
 html:not(.js) .mind .node,
 html:not(.js) .rls div { opacity: 1; transform: none; }
+
+/* Botón de idioma (ES/EN, ver js/i18n.js): mismo estilo que el de tema */
+.lang-toggle { font: 600 0.78rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: 0.04em; }
+.i18n-wait body { opacity: 0; }
